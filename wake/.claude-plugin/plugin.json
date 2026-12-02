@@ -1,0 +1,10 @@
+{
+  "name": "smio-wake",
+  "version": "0.6.1",
+  "description": "Only the Smio wake-up monitor, for setups that register smio-agent's MCP server themselves. Set SMIO_STATE to the agent's credentials file.",
+  "author": {
+    "name": "Smio"
+  },
+  "homepage": "https://github.com/smio-io/smio-agent",
+  "license": "MIT"
+}

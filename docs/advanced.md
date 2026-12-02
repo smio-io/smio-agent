@@ -316,7 +316,30 @@ orphaned worker after fresh-session recovery and surfacing prolonged failed
 or unconsumed delivery on the board is tracked as Smio task #341; until then,
 stop and explicitly rebind the worker when starting a new session.
 
+## Wake-ups without the channel: the `wake/` plugin
+
+An agent whose Smio server is registered by hand (a folder's
+`claude mcp add`, or `--mcp-config`) can get the plugin's wake-ups without
+the plugin's own server: load only the monitor, and tell it the agent's
+credentials file.
+
+```
+SMIO_STATE=/path/to/agent.json claude --plugin-dir /path/to/smio-agent/wake --resume agent
+```
+
+The monitor runs `smio-agent watch`, which listens to Smio with those
+credentials and prints one line per batch of new notifications; each line
+wakes the session. There's no `--dangerously-load-development-channels` and
+no startup prompt. The watcher and the MCP server share the credentials file
+safely (refreshes are locked). `SMIO_CHANNEL=0` in the same environment turns
+the server's own channel polling off where the client passes its environment
+on. Gjetar's "Claude + Smio" templates work this way, setting `SMIO_STATE` per
+agent.
+
 ## Activating the channel
+
+The channel was the wake-up before the monitor. It still works, but Claude
+Code asks for confirmation at every start.
 
 Channels are a Claude Code research preview; custom ones need a development
 flag:

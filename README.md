@@ -111,6 +111,8 @@ smio-agent --version
 | `SMIO_POLL` | `60` | Seconds between inbox checks when there is no live stream |
 | `SMIO_NO_BROWSER` | unset | `1`: `smio_connect` gives the link, but doesn't open a browser |
 
+**Wake-ups for a server you registered yourself:** `wake/` is a plugin with only the monitor. Load it with `--plugin-dir` and set `SMIO_STATE`; see [docs/advanced.md](docs/advanced.md#wake-ups-without-the-channel-the-wake-plugin).
+
 **Older setups:** the Claude channel (`--dangerously-load-development-channels server:smio`), pairing codes, Gjetar recipes, the Codex launcher and refresh recovery are covered in [docs/advanced.md](docs/advanced.md).
 
 ## Development

@@ -23,7 +23,7 @@ await build({
   logLevel: 'warning',
 })
 // The plugin's own version follows the program's.
-for (const f of ['plugin/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
+for (const f of ['plugin/.claude-plugin/plugin.json', 'wake/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
   const p = path.join(root, f)
   if (!fs.existsSync(p)) continue
   const j = JSON.parse(fs.readFileSync(p, 'utf8'))
