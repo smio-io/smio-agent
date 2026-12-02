@@ -89,6 +89,36 @@ test('Smio\'s own inbox and file tools give way to ours; asked as a current clie
   assert.equal(client.getServerCapabilities()?.experimental?.['claude/channel'], undefined)
 })
 
+test('Smio unreachable at start: its tools are fetched again and announced', async t => {
+  const dir = tmpdir(t)
+  const stateFile = path.join(dir, 'state.json')
+  fs.writeFileSync(stateFile, JSON.stringify({ access_token: 'a', refresh_token: 'r' }))
+  let down = true, lists = 0
+  const base = await serve(t, async (req, res) => {
+    if (req.url !== '/mcp') return json(res, { unread: 0, items: [], next_before_id: null })
+    let body = ''; for await (const chunk of req) body += chunk
+    const rpc = JSON.parse(body)
+    if (rpc.method === 'tools/list') lists++
+    if (down) return json(res, { error: 'unavailable' }, 503)
+    json(res, { jsonrpc: '2.0', id: rpc.id, result: rpc.method === 'tools/list' ? { tools: [tool('agenda')] } : {} })
+  })
+  const client = await mcpClient(t, { SMIO_BASE: base, SMIO_STATE: stateFile, SMIO_CHANNEL: '0', SMIO_RELIST_MS: '100' })
+  let changed = 0
+  client.setNotificationHandler(ToolListChangedNotificationSchema, () => { changed++ })
+  const first = (await client.listTools()).tools.map(t => t.name)
+  assert.ok(!first.includes('agenda'))
+  assert.ok(first.includes('smio_status'), 'the local tools are still there')
+  await new Promise(r => setTimeout(r, 350))
+  assert.equal(changed, 0, 'nothing announced while Smio is down')
+  down = false
+  for (let i = 0; i < 100 && !changed; i++) await new Promise(r => setTimeout(r, 20))
+  assert.equal(changed, 1, 'the tools are announced once Smio answers')
+  assert.ok((await client.listTools()).tools.some(t => t.name === 'agenda'))
+  const after = lists
+  await new Promise(r => setTimeout(r, 300))
+  assert.equal(lists, after, 'no more retries once the tools are here')
+})
+
 test('not connected: two tools, then smio_connect gives a link, and the tools follow the approval', async t => {
   const dir = tmpdir(t)
   const folder = path.join(dir, 'Sand Table')

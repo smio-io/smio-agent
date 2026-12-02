@@ -299,13 +299,38 @@ mcp.setRequestHandler(ListToolsRequestSchema, async () => {
   // the local tools, and smio_status explains what's wrong.
   if (readState()?.access_token) {
     try { remoteTools = ListToolsResultSchema.parse(await rpc('tools/list', {})).tools }
-    catch (e) { log('remote tools/list failed (retaining last good list):', e.message ?? e) }
+    catch (e) {
+      log('remote tools/list failed (retaining last good list):', e.message ?? e)
+      // Clients list tools once, at the start. Without any list (Smio was
+      // unreachable then), keep asking and announce the tools when they come.
+      if (!remoteTools) relistSoon(RELIST_MS)
+    }
   }
   // Ours win where Smio has the same name (files on this disk, not inline).
   const remote = (remoteTools ?? []).filter(t => !LOCAL_NAMES.has(t.name))
   const local = readState()?.access_token ? LOCAL_TOOLS : LOCAL_TOOLS.filter(t => ['smio_status', 'smio_connect'].includes(t.name))
   return { tools: [...remote, ...local] }
 })
+
+const RELIST_MS = Math.max(50, Number(process.env.SMIO_RELIST_MS) || 15_000)
+let relistTimer = null
+/** Fetch Smio's tools again after a failed listing, backing off up to five
+ *  minutes, and tell the client once they're here. */
+function relistSoon(delay) {
+  if (relistTimer) return
+  relistTimer = setTimeout(async () => {
+    relistTimer = null
+    if (remoteTools || !readState()?.access_token) return
+    try {
+      remoteTools = ListToolsResultSchema.parse(await rpc('tools/list', {})).tools
+      log('Smio reachable again: announcing its tools')
+      try { await mcp.notification({ method: 'notifications/tools/list_changed' }) } catch {}
+    } catch {
+      relistSoon(Math.min(delay * 2, 300_000))
+    }
+  }, delay)
+  relistTimer.unref?.()
+}
 
 /** Tell the client the tool list changed (after connecting), and start the
  *  inbox watching the channel needs. */

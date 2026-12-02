@@ -12,7 +12,7 @@
       "name": "smio",
       "source": "./plugin",
       "description": "Smio for your agent: project tools, inbox, files, and a wake-up on new notifications.",
-      "version": "0.6.0"
+      "version": "0.6.1"
     }
   ]
 }

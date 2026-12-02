@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// smio-agent 0.6.0, bundled (built from the smio-agent sources by scripts/build-plugin.mjs).
+// smio-agent 0.6.1, bundled (built from the smio-agent sources by scripts/build-plugin.mjs).
 import { createRequire as __smioRequire } from 'node:module';
 const require = __smioRequire(import.meta.url);
 var __create = Object.create;
@@ -39,7 +39,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var VERSION;
 var init_version = __esm({
   "version.mjs"() {
-    VERSION = "0.6.0";
+    VERSION = "0.6.1";
   }
 });
 
@@ -17593,6 +17593,24 @@ async function callLocal(name, args) {
   }
   throw new Error("unknown tool: " + name);
 }
+function relistSoon(delay3) {
+  if (relistTimer) return;
+  relistTimer = setTimeout(async () => {
+    relistTimer = null;
+    if (remoteTools || !readState()?.access_token) return;
+    try {
+      remoteTools = ListToolsResultSchema.parse(await rpc("tools/list", {})).tools;
+      log("Smio reachable again: announcing its tools");
+      try {
+        await mcp.notification({ method: "notifications/tools/list_changed" });
+      } catch {
+      }
+    } catch {
+      relistSoon(Math.min(delay3 * 2, 3e5));
+    }
+  }, delay3);
+  relistTimer.unref?.();
+}
 async function toolsChanged() {
   try {
     await mcp.notification({ method: "notifications/tools/list_changed" });
@@ -17621,7 +17639,7 @@ function startWatching() {
   setInterval(timedPoll, POLL_MS);
   if (live) live.start();
 }
-var BASE, WHERE, STATE, POLL_MS, LIVE, CHANNEL, SAFETY_MS, log, client, tokens, readState, smio, readNotifications, rpcId, initialized, LOCAL_TOOLS, text, mcp, remoteTools, LOCAL_NAMES, pollFailed, lastSweep, pollInbox, live, watching, startupError;
+var BASE, WHERE, STATE, POLL_MS, LIVE, CHANNEL, SAFETY_MS, log, client, tokens, readState, smio, readNotifications, rpcId, initialized, LOCAL_TOOLS, text, mcp, remoteTools, LOCAL_NAMES, RELIST_MS, relistTimer, pollFailed, lastSweep, pollInbox, live, watching, startupError;
 var init_server3 = __esm({
   async "server.mjs"() {
     init_server2();
@@ -17730,12 +17748,15 @@ var init_server3 = __esm({
           remoteTools = ListToolsResultSchema.parse(await rpc("tools/list", {})).tools;
         } catch (e) {
           log("remote tools/list failed (retaining last good list):", e.message ?? e);
+          if (!remoteTools) relistSoon(RELIST_MS);
         }
       }
       const remote = (remoteTools ?? []).filter((t) => !LOCAL_NAMES.has(t.name));
       const local = readState()?.access_token ? LOCAL_TOOLS : LOCAL_TOOLS.filter((t) => ["smio_status", "smio_connect"].includes(t.name));
       return { tools: [...remote, ...local] };
     });
+    RELIST_MS = Math.max(50, Number(process.env.SMIO_RELIST_MS) || 15e3);
+    relistTimer = null;
     mcp.setRequestHandler(CallToolRequestSchema, async (req) => {
       const { name, arguments: args } = req.params;
       try {

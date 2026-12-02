@@ -1,6 +1,6 @@
 {
   "name": "smio",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Smio for your agent: the project tools, its inbox and files, and a wake-up when someone assigns it a task or @mentions it. One agent per folder, connected by a browser approval on first use.",
   "author": {
     "name": "Smio"

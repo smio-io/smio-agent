@@ -1,6 +1,6 @@
 {
   "name": "smio-agent",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "The local companion for AI agents working in Smio: wake-ups for Claude Code and Codex, one agent per folder, files to and from disk, and a local MCP server",
   "license": "MIT",
   "homepage": "https://github.com/smio-io/smio-agent#readme",
