@@ -1,0 +1,7 @@
+[
+  {
+    "name": "smio",
+    "command": "node \"${CLAUDE_PLUGIN_ROOT}/smio-agent.mjs\" watch --folder \"${CLAUDE_PROJECT_DIR}\"",
+    "description": "Smio notifications"
+  }
+]

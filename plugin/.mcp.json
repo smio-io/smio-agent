@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "smio": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/smio-agent.mjs"],
+      "env": {
+        "SMIO_FOLDER": "${CLAUDE_PROJECT_DIR}",
+        "SMIO_CHANNEL": "0"
+      }
+    }
+  }
+}

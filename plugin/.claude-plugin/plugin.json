@@ -1,0 +1,17 @@
+{
+  "name": "smio",
+  "version": "0.6.0",
+  "description": "Smio for your agent: the project tools, its inbox and files, and a wake-up when someone assigns it a task or @mentions it. One agent per folder, connected by a browser approval on first use.",
+  "author": {
+    "name": "Smio"
+  },
+  "homepage": "https://smio.io",
+  "repository": "https://github.com/smio-io/smio-agent",
+  "license": "MIT",
+  "keywords": [
+    "smio",
+    "projects",
+    "notifications",
+    "mcp"
+  ]
+}

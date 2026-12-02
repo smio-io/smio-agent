@@ -1,0 +1,18 @@
+{
+  "name": "smio",
+  "owner": {
+    "name": "Smio",
+    "url": "https://smio.io"
+  },
+  "metadata": {
+    "description": "Smio for AI agents: wake-ups, one agent per folder, and the Smio tools."
+  },
+  "plugins": [
+    {
+      "name": "smio",
+      "source": "./plugin",
+      "description": "Smio for your agent: project tools, inbox, files, and a wake-up on new notifications.",
+      "version": "0.6.0"
+    }
+  ]
+}

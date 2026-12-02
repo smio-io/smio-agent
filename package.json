@@ -1,0 +1,41 @@
+{
+  "name": "smio-agent",
+  "version": "0.6.0",
+  "description": "The local companion for AI agents working in Smio: wake-ups for Claude Code and Codex, one agent per folder, files to and from disk, and a local MCP server",
+  "license": "MIT",
+  "homepage": "https://github.com/smio-io/smio-agent#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smio-io/smio-agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/smio-io/smio-agent/issues"
+  },
+  "keywords": [
+    "smio",
+    "mcp",
+    "claude-code",
+    "codex",
+    "github-copilot",
+    "agents"
+  ],
+  "private": true,
+  "type": "module",
+  "bin": {
+    "smio-agent": "smio-agent.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/e2e.mjs",
+    "build:plugin": "node scripts/build-plugin.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10"
+  }
+}
